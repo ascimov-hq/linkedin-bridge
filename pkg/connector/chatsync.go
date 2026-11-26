@@ -225,6 +225,7 @@ func (l *LinkedInClient) syncConversations(ctx context.Context) {
 	if err := l.userLogin.Save(ctx); err != nil {
 		log.Err(err).Msg("failed to save conversation sync timestamp")
 	}
+	l.sendReadyState()
 }
 func (l *LinkedInClient) getConversationsBySyncToken(ctx context.Context) {
 	convs, err := l.client.GetConversationsBySyncToken(ctx)

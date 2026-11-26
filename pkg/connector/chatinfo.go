@@ -95,8 +95,8 @@ func (l *LinkedInClient) makeRemoteProfileUpdater(member *linkedingo.MemberParti
 		if err != nil {
 			zerolog.Ctx(ctx).Err(err).Msg("Failed to save remote profile")
 		}
-		if l.userLogin.BridgeState.GetPrevUnsent().StateEvent == status.StateConnected {
-			l.userLogin.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
+		if prev := l.userLogin.BridgeState.GetPrevUnsent().StateEvent; prev == status.StateConnected || prev == status.StateBackfilling {
+			l.sendReadyState()
 		}
 		zerolog.Ctx(ctx).Info().Msg("Remote profile updated")
 		return false

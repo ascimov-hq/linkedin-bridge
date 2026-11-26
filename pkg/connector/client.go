@@ -95,12 +95,12 @@ func NewLinkedInClient(ctx context.Context, lc *LinkedInConnector, login *bridge
 		meta.ConversationsSyncToken,
 		linkedingo.Handlers{
 			Heartbeat: func(ctx context.Context) {
-				if login.BridgeState.GetPrevUnsent().StateEvent != status.StateConnected {
-					login.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
+				if login.BridgeState.GetPrevUnsent().StateEvent != client.readyEvent() {
+					client.sendReadyState()
 				}
 			},
 			ClientConnection: func(ctx context.Context, conn *linkedingo.ClientConnection) {
-				login.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
+				client.sendReadyState()
 
 				if client.sessID != conn.SessID {
 					zerolog.Ctx(ctx).Debug().
