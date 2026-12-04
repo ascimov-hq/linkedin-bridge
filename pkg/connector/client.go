@@ -19,6 +19,7 @@ package connector
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -47,6 +48,7 @@ type LinkedInClient struct {
 
 	sessID                uuid.UUID
 	syncConversationsLock sync.Mutex
+	catchingUp            atomic.Bool
 	conversationStateLock sync.Mutex
 	conversationLastRead  map[linkedingo.URN]jsontime.UnixMilli
 	conversationReadState map[linkedingo.URN]ConversationReadState

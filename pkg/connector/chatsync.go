@@ -176,6 +176,11 @@ func (l *LinkedInClient) syncConversations(ctx context.Context) {
 		Time("synced_up_to", meta.ConversationsSyncedUpTo.Time).
 		Logger()
 	log.Info().Msg("starting conversation sync")
+	gap := !meta.ConversationsSyncedUpTo.IsZero()
+	if gap {
+		l.beginCatchUp(ctx)
+		defer l.endCatchUp(ctx)
+	}
 
 	syncStart := time.Now()
 	lastUsedUpdatedBefore := time.Time{}
@@ -225,9 +230,13 @@ func (l *LinkedInClient) syncConversations(ctx context.Context) {
 	if err := l.userLogin.Save(ctx); err != nil {
 		log.Err(err).Msg("failed to save conversation sync timestamp")
 	}
-	l.sendReadyState()
+	if !gap {
+		l.sendReadyState()
+	}
 }
 func (l *LinkedInClient) getConversationsBySyncToken(ctx context.Context) {
+	l.beginCatchUp(ctx)
+	defer l.endCatchUp(ctx)
 	convs, err := l.client.GetConversationsBySyncToken(ctx)
 	if err != nil {
 		zerolog.Ctx(ctx).Err(err).Msg("failed to get conversations by sync token")
